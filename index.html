@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>CashVisualizer</title>
-<meta name="claude:search" content="Interactive mock-up of a site that shows an account balance as a pile of real banknotes drawn to scale beside a mug, a chair or a person. Pick an account, amount and note size, try a purchase to see which notes leave. Pink and green, with a light and dark mode switch. Also: money visualizer, cash stack calculator.">
+<meta name="claude:search" content="Interactive mock-up of a site that shows an account balance as a pile of real banknotes drawn to scale beside a mug, a chair or a person. Pick an account, amount and note size, try a purchase and the notes it takes flash red. Pink and green, with a light and dark mode switch. Also: money visualizer, cash stack calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@600;800&family=Figtree:wght@400;600&display=swap">
@@ -17,7 +17,7 @@ try { const t = localStorage.getItem('cv-theme'); if (t) document.documentElemen
   --stage:light-dark(#f7c5bf,#43212f); --shade:light-dark(#e5a59f,#2f1520); --line:light-dark(#d5dcd8,#4b343e);
   --field:light-dark(#fff,#25161d); --go:light-dark(#12291f,#f8e9e6); --on:light-dark(#fff,#170e13);
   --paper:light-dark(#d3e5cf,#b5d3b3); --edge1:light-dark(#a9c6a6,#86ab86); --edge2:light-dark(#86aa87,#638a69); --print:#2c5c43;
-  --obj1:light-dark(#fff,#f0dcd8); --obj2:light-dark(#e9dcd9,#c9a9aa); --obj3:light-dark(#c9b3b0,#96737a); --glass:light-dark(#fff,#f8e9e6); --coffee:#4d2c21; --warn:light-dark(#b3261e,#ff9d92)}
+  --obj1:light-dark(#fff,#f0dcd8); --obj2:light-dark(#e9dcd9,#c9a9aa); --obj3:light-dark(#c9b3b0,#96737a); --red:light-dark(#dc1626,#ff3b3b); --red2:light-dark(#b00d1b,#d32029); --red3:light-dark(#8a0612,#a5141d); --coffee:#4d2c21; --warn:light-dark(#b3261e,#ff9d92)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -43,6 +43,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,430px)}
 #see{background:var(--stage);position:sticky;top:68px;height:calc(100vh - 68px);height:calc(100dvh - 68px);max-height:1100px;min-height:500px;display:flex;flex-direction:column;padding:clamp(12px,2vw,28px) clamp(16px,3vw,44px) 24px}
 #sub{margin-top:8px;font-size:18px}
 #pile{display:block;width:100%;flex:1;min-height:0;height:0}
+.gone{animation:gone 1s ease-in-out infinite}
+@keyframes gone{0%,45%,100%{opacity:1}60%,85%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.gone{animation:none;opacity:.85}}
 svg text{font-family:Figtree,system-ui,sans-serif;font-weight:600;fill:var(--ink)}
 #ctl{padding:28px clamp(16px,2.4vw,36px) 40px}
 .stack{display:grid;gap:24px;align-content:start}
@@ -57,7 +60,7 @@ input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:light-dark(
 .buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:16px 0 8px}
 .buy button{min-height:63px}
 .bar{display:flex;height:34px;border-radius:4px;overflow:hidden;background:var(--line)}
-#stay{background:var(--print)} #go{background:repeating-linear-gradient(120deg,var(--stage) 0 7px,var(--shade) 7px 14px)}
+#stay{background:var(--print)} #go{background:var(--red)}
 .bar i{transition:width .25s} @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 .sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 14px;margin:12px 0 0}
 .sum dt{color:var(--soft);font-size:15px} .sum dd{margin:0;font-size:18px;white-space:nowrap}
@@ -159,7 +162,7 @@ function bundle(x, y, z, h, value, colour, banded, detail) {
 function grid(n) {
   for (let k = 1; ; k++) for (let r = k; r <= 2 * k; r++) if (n <= k * r * k * 4) return [k, r];
 }
-/* total = notes in the pile, keep = notes still there after a purchase (the rest are outlined). */
+/* total = notes in the pile, keep = notes still there after a purchase (the rest flash red). */
 function pile(total, keep, value) {
   const colour = DENS.find(d => d[0] === value)[3], n = Math.ceil(total / 100), [nx, ny] = grid(Math.max(1, n)), per = nx * ny;
   const gap = n > 300 ? 0 : 9, sx = L + gap, sy = D + gap, detail = n <= 120, levels = Math.ceil(n / per);
@@ -168,10 +171,10 @@ function pile(total, keep, value) {
   // A few loose notes are laid out one by one, since a thin stack would look like a single note.
   if (total <= 6) {
     let s = '';
-    for (let i = 0; i < total; i++) { const y = i * 78; s += i < keep ? poly(top_(4,y+5,0,L,D),'var(--shade)') + noteArt(0,y,1,value,null,true) : poly(top_(0,y,0,L,D),'var(--glass)',GHOST) }
+    for (let i = 0; i < total; i++) { const y = i * 78; s += i < keep ? poly(top_(4,y+5,0,L,D),'var(--shade)') + noteArt(0,y,1,value,null,true) : gone(poly(top_(0,y,0,L,D),'var(--red)'), poly(top_(0,y,0,L,D),'none',GHOST)) }
     return {s, W:L, D:Math.max(D, total*78-12), H:2};
   }
-  let s = n ? poly([pt(-10,H+4,0),pt(W,H+Math.min(60,levels*T*.6)+8,0),pt(W+14,H,0),pt(W+14,0,0),pt(0,0,0)], 'var(--shade)') : '', ghosts = '';
+  let s = n ? poly([pt(-10,H+4,0),pt(W,H+Math.min(60,levels*T*.6)+8,0),pt(W+14,H,0),pt(W+14,0,0),pt(0,0,0)], 'var(--shade)') : '', ghosts = '', red = '';
   for (let l = 0; l < levels; l++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const at = l * per + j * nx + i; if (at >= n) continue;
     const count = Math.min(100, total - at * 100), kept = Math.max(0, Math.min(count, keep - at * 100)), x = i * sx, y = j * sy, z = l * T;
@@ -179,12 +182,17 @@ function pile(total, keep, value) {
     const seen = !gap ? !(has(i,j,l+1) && has(i+1,j,l) && has(i,j+1,l)) || (at + per + 1) * 100 > keep : true;
     if (kept && seen) s += bundle(x, y, z, Math.max(.6, kept * T / 100), value, colour, kept === 100, detail);
     if (kept < count) { const z0 = z + kept*T/100, h = (count-kept)*T/100;
-      ghosts += (gap || !has(i,j,l+1) ? poly(top_(x,y,z0+h,L,D),'var(--glass)',GHOST) : '') + (j===ny-1||gap ? poly(front(x,y,z0,L,D,h),'var(--glass)',GHOST) : '') + (i===nx-1||gap ? poly(side(x,y,z0,L,D,h),'var(--glass)',GHOST) : '') }
+      const face = (ps, fill) => { red += poly(ps, fill); ghosts += poly(ps, 'none', GHOST) };
+      if (gap || !has(i,j+1,l)) face(front(x,y,z0,L,D,h), 'var(--red2)');
+      if (gap || !has(i+1,j,l)) face(side(x,y,z0,L,D,h), 'var(--red3)');
+      if (gap || !has(i,j,l+1)) face(top_(x,y,z0+h,L,D), 'var(--red)'); }
   }
   if (!gap) ghosts = ghosts.replaceAll('stroke-width="2" stroke-dasharray="6 4"', 'stroke-width=".7" stroke-opacity=".55"');
-  return {s: s + ghosts, W, D: H, H: levels * T};
+  return {s: s + gone(red, ghosts), W, D: H, H: levels * T};
 }
-const GHOST = 'stroke="var(--ink)" fill-opacity=".12" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"';
+/* Removed money: a red block that flashes once a second, under an outline that always shows. */
+const gone = (red, lines) => red && `<g class="gone" style="animation-delay:-${Math.round(performance.now() % 1000)}ms">${red}</g>${lines}`;
+const GHOST = 'stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"';
 
 /* Things to compare with. Each is drawn standing on (0,0), true to size. */
 const THINGS = {
@@ -234,12 +242,12 @@ function render(from) {
   $('now').textContent = usd(bal); $('minus').textContent = (cost ? '−' : '') + usd(cost);
   $('after').textContent = over > 0 ? '−' + usd(over) : usd(after); $('after').classList.toggle('bad', over > 0);
   $('left').classList.toggle('bad', over > 0);
-  $('left').textContent = !cost ? 'Type an amount or pick one. The notes you’d hand over turn into outlines in the pile.'
+  $('left').textContent = !cost ? 'Type an amount or pick one. The notes you’d hand over flash red in the pile.'
     : over > 0 ? 'This account can’t cover it.' : `That’s ${share}% of your total.`;
   if (cost) {
     $('head').textContent = over > 0 ? `You’d be ${usd(over)} short` : `You’d have ${usd(after)} left`;
     $('sub').textContent = over > 0 ? `A ${usd(cost)} purchase takes all ${int(notes)} ${notes === 1 ? d[1] : d[2]}, and more.`
-      : `A ${usd(cost)} purchase takes ${int(taken)} of your ${int(notes)} ${notes === 1 ? d[1] : d[2]}. The outlines show what’s gone.`;
+      : `A ${usd(cost)} purchase takes ${int(taken)} of your ${int(notes)} ${notes === 1 ? d[1] : d[2]}. What’s gone flashes red.`;
   }
   drawStage(notes, keep);
   try { localStorage.setItem('cv-state', JSON.stringify({acct, den, cost, a: accounts.map(x => [x.bal])})) } catch {}
