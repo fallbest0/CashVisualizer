@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>CashVisualizer</title>
-<meta name="claude:search" content="Interactive mock-up of a site that shows an account balance as a pile of real banknotes drawn to scale. Pick an account, amount and note size, try a purchase and the notes it takes flash red. Pink and green, with a light and dark mode switch. Also: money visualizer, cash stack calculator.">
+<meta name="claude:search" content="Interactive mock-up of a site that shows an account balance as a spread of real banknotes and coins drawn to scale. Pick an account, amount and kind of note or coin, or count with the highest first, try a purchase and the notes it takes flash red. Pink and green, with a light and dark mode switch. Also: money visualizer, cash stack calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@600;800&family=Figtree:wght@400;600&display=swap">
@@ -17,7 +17,8 @@ try { const t = localStorage.getItem('cv-theme'); if (t) document.documentElemen
   --stage:light-dark(#f7c5bf,#43212f); --shade:light-dark(#e5a59f,#2f1520); --line:light-dark(#d5dcd8,#4b343e);
   --field:light-dark(#fff,#25161d); --go:light-dark(#12291f,#f8e9e6); --on:light-dark(#fff,#170e13);
   --paper:light-dark(#d3e5cf,#b5d3b3); --edge1:light-dark(#a9c6a6,#86ab86); --edge2:light-dark(#86aa87,#638a69); --print:#2c5c43;
-  --red:light-dark(#dc1626,#ff3b3b); --red2:light-dark(#b00d1b,#d32029); --red3:light-dark(#8a0612,#a5141d); --warn:light-dark(#b3261e,#ff9d92)}
+  --silver1:light-dark(#e3e6e8,#d3d8dc); --silver2:light-dark(#a9b1b7,#929ba3); --silver3:#6c757d; --silver4:#3f474e;
+  --copper1:#dc9468; --copper2:#ab6640; --copper3:#7f4526; --copper4:#5e2f17; --red:light-dark(#dc1626,#ff3b3b); --red2:light-dark(#b00d1b,#d32029); --red3:light-dark(#8a0612,#a5141d); --warn:light-dark(#b3261e,#ff9d92)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -54,6 +55,12 @@ svg text{font-family:Figtree,system-ui,sans-serif;font-weight:600;fill:var(--ink
 .money input{border:0;background:none;width:100%;min-height:44px;padding:0 10px 0 4px;outline:0}
 #amt,#cost{font:800 32px Besley,Georgia,serif;min-height:60px} .big span{font:800 32px Besley,Georgia,serif}
 input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:light-dark(#2c5c43,#b5d3b3)}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.switch input{appearance:none;width:46px;height:26px;margin:0;border-radius:13px;background:var(--soft);position:relative;cursor:pointer}
+.switch input::after{content:'';position:absolute;inset:3px auto 3px 3px;width:20px;border-radius:50%;background:var(--bg);transition:translate .15s}
+.switch input:checked{background:var(--go)} .switch input:checked::after{translate:20px}
+#count{display:grid;gap:14px} #dens label{padding:0 11px}
+.dot{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px #0003} .silver{background:var(--silver1)} .copper{background:var(--copper1)}
 .sw{width:10px;height:22px;border-radius:2px;box-shadow:0 0 0 1px #0003}
 #facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;border-top:1.5px solid var(--shade);padding-top:16px}
 #facts dt{color:var(--ink);font-size:15px} #facts dd{margin:0;font-size:clamp(20px,2.4vw,30px)}
@@ -96,6 +103,13 @@ header b{font-size:18px}.theme label{padding:0 10px}#pile{height:min(36vh,280px)
       <div class="money big"><span>$</span><input id="amt" inputmode="decimal" autocomplete="off"></div>
       <input type="range" id="slide" min="0" max="1000" aria-label="Balance slider">
     </div>
+    <div id="count">
+      <fieldset><legend>Count it with</legend><div class="seg" id="mode">
+        <label><input type="radio" name="mode" id="single">One kind</label>
+        <label><input type="radio" name="mode" id="high">Highest first, then lower</label></div></fieldset>
+      <fieldset><legend id="denlab">Kind</legend><div class="seg" id="dens"></div></fieldset>
+      <label class="switch"><input type="checkbox" id="coins" role="switch">Use coins</label>
+    </div>
     <div>
       <h2><label for="cost">Add a purchase</label></h2>
       <div class="buy"><div class="money big"><span>$</span><input id="cost" inputmode="decimal" autocomplete="off" placeholder="0"></div>
@@ -107,12 +121,11 @@ header b{font-size:18px}.theme label{padding:0 10px}#pile{height:min(36vh,280px)
       <dl class="sum"><div><dt>Now</dt><dd class="num" id="now"></dd></div><div><dt>Purchase</dt><dd class="num" id="minus"></dd></div><div><dt>Left after</dt><dd class="num" id="after"></dd></div></dl>
       <p id="left" aria-live="polite"></p>
     </div>
-    <fieldset><legend>Show it in</legend><div class="seg" id="dens"></div></fieldset>
     <small class="soft">Sample accounts. This mock-up isn’t connected to a bank.</small>
   </div>
 </section>
 </main>
-<footer><p>Drawn to scale from US notes: about 156 × 66 mm, 0.11 mm thick and 1 gram each, in bank bundles of 100. Band colours follow the standard US bank straps.</p></footer>
+<footer><p>Drawn to scale from US notes: about 156 × 66 mm, 0.11 mm thick and 1 gram each, in bank bundles of 100 once there are enough. Band colours follow the standard US bank straps. Coins use their real sizes and weights.</p></footer>
 
 <script>
 {
@@ -123,106 +136,149 @@ const cents = n => Math.round(n * 100) / 100;
 const parse = s => cents(Math.max(0, parseFloat(String(s).replace(/[^\d.]/g, '')) || 0));
 const MAX = 1e6, MIN = 1;
 
-// Note values, their names and the standard US bank strap colours.
-const DENS = [[1,'one','ones','#2f6fd0'],[5,'five','fives','#cf3b35'],[10,'ten','tens','#f2c53d'],[20,'twenty','twenties','#7a4bc2'],[50,'fifty','fifties','#8a5a36'],[100,'hundred','hundreds','#d39b1d']];
+// Every kind of money, highest first. v is its value in cents. Notes carry the standard US strap colour;
+// coins carry their real diameter, thickness (mm) and weight (g).
+const note = (v, one, many, colour) => ({v, one, many, colour, t:.109, g:1});
+const coin = (v, one, many, d, t, g, metal) => ({v, one, many, d, t, g, metal, coin:true});
+const KINDS = [
+  note(10000,'hundred','hundreds','#d39b1d'), note(5000,'fifty','fifties','#8a5a36'), note(2000,'twenty','twenties','#7a4bc2'),
+  note(1000,'ten','tens','#f2c53d'), note(500,'five','fives','#cf3b35'), note(100,'one','ones','#2f6fd0'),
+  coin(25,'quarter','quarters',24.26,1.75,5.67,'silver'), coin(10,'dime','dimes',17.91,1.35,2.268,'silver'),
+  coin(5,'nickel','nickels',21.21,1.95,5,'silver'), coin(1,'penny','pennies',19.05,1.52,2.5,'copper')];
 const BUYS = [['Groceries',140],['Phone',900],['Month’s rent',1650],['Used car',7500]];
 const accounts = [
-  {name:'Savings', bal:18400},
+  {name:'Savings', bal:18437.91},
   {name:'Checking', bal:4286.5}
 ];
-let acct = 0, den = 20, cost = 0;
+let acct = 0, den = 2000, cost = 0, high = false, coins = true;
 
 /* ---------- Drawing: isometric, every length in millimetres ---------- */
-const L = 156, D = 66, T = 10.9, C = .866, S = .5;            // note length, depth, bundle of 100
+const L = 156, D = 66, T = .109, C = .866, S = .5, RX = 1.2247, RY = .7071;   // note length, depth, thickness
 const pt = (x, y, z) => [(x - y) * C, (x + y) * S - z];
 const poly = (ps, fill, more = '') => `<path d="M${ps.map(p => p.map(v => v.toFixed(1)).join()).join('L')}Z" fill="${fill}" ${more}/>`;
 const top_ = (x,y,z,w,d) => [pt(x,y,z),pt(x+w,y,z),pt(x+w,y+d,z),pt(x,y+d,z)];
 const front = (x,y,z,w,d,h) => [pt(x,y+d,z),pt(x+w,y+d,z),pt(x+w,y+d,z+h),pt(x,y+d,z+h)];
 const side = (x,y,z,w,d,h) => [pt(x+w,y,z),pt(x+w,y+d,z),pt(x+w,y+d,z+h),pt(x+w,y,z+h)];
+const flat = (x, y, z) => { const [e, f] = pt(x, y, z); return `transform="matrix(${C} ${S} ${-C} ${S} ${e.toFixed(1)} ${f.toFixed(1)})"` };
 const HAIR = 'stroke="var(--print)" stroke-width=".6" stroke-opacity=".6" vector-effect="non-scaling-stroke"';
+const DASH = 'stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"';
+const THIN = 'stroke="var(--ink)" stroke-width=".7" stroke-opacity=".55" vector-effect="non-scaling-stroke"';
 
-function noteArt(x, y, z, value, band, detail) {
-  const [e, f] = pt(x, y, z);
-  return `<g transform="matrix(${C} ${S} ${-C} ${S} ${e.toFixed(1)} ${f.toFixed(1)})"><rect width="${L}" height="${D}" fill="var(--paper)" ${HAIR}/>` +
-    (detail ? `<rect x="5" y="5" width="${L-10}" height="${D-10}" fill="none" stroke="var(--print)" stroke-width="1.6"/><ellipse cx="${L/2}" cy="${D/2}" rx="20" ry="25" fill="var(--edge1)" stroke="var(--print)" stroke-width="1.4"/>${band ? '' : `<circle cx="${L/2}" cy="27" r="8" fill="var(--print)"/><path d="M${L/2-14} 50q14-22 28 0z" fill="var(--print)"/>`}` +
-      [[29,44],[L-29,44]].map(p => `<text x="${p[0]}" y="${p[1]}" text-anchor="middle" style="font:800 30px Besley,Georgia,serif;fill:var(--print)">${value}</text>`).join('') : '') +
-    (band ? `<rect x="${L/2-15}" width="30" height="${D}" fill="${band}"/>` : '') + '</g>';
+function noteArt(x, y, z, k, band, detail, n = 1) {
+  const times = fill => `<text x="${L/2}" y="40" text-anchor="middle" style="font:800 ${n > 99 ? 14 : 19}px Besley,Georgia,serif;fill:${fill}">×${n}</text>`;
+  return `<g ${flat(x, y, z)}><rect width="${L}" height="${D}" fill="var(--paper)" ${HAIR}/>` +
+    (detail ? `<rect x="5" y="5" width="${L-10}" height="${D-10}" fill="none" stroke="var(--print)" stroke-width="1.6"/><ellipse cx="${L/2}" cy="${D/2}" rx="20" ry="25" fill="var(--edge1)" stroke="var(--print)" stroke-width="1.4"/>${band ? '' : n > 1 ? times('var(--print)') : `<circle cx="${L/2}" cy="27" r="8" fill="var(--print)"/><path d="M${L/2-14} 50q14-22 28 0z" fill="var(--print)"/>`}` +
+      [29, L-29].map(a => `<text x="${a}" y="44" text-anchor="middle" style="font:800 ${k.v > 5000 ? 25 : 30}px Besley,Georgia,serif;fill:var(--print)">${k.v/100}</text>`).join('') : '') +
+    (band ? `<rect x="${L/2-15}" width="30" height="${D}" fill="${k.colour}"/>` + (detail ? times(k.v === 1000 || k.v === 10000 ? '#2b1d00' : '#fff') : '') : '') + '</g>';
 }
-function bundle(x, y, z, h, value, colour, banded, detail) {
-  let s = poly(front(x,y,z,L,D,h), 'var(--edge1)', HAIR) + poly(side(x,y,z,L,D,h), 'var(--edge2)', HAIR);
-  if (detail && h > 4) for (const k of [.3,.6]) {
-    const a = pt(x,y+D,z+h*k), b = pt(x+L,y+D,z+h*k), c = pt(x+L,y,z+h*k);
-    s += `<path d="M${a}L${b}L${c}" fill="none" ${HAIR}/>`;
-  }
-  if (banded) s += poly(front(x+L/2-15,y,z,30,D,h), colour) + poly(front(x+L/2-15,y,z,30,D,h), '#0002');
-  return s + noteArt(x, y, z + h, value, banded && colour, detail);
+function noteStack(u, h, banded, detail) {
+  const {x, y, k} = u; if (h < .5) return noteArt(x, y, h, k, false, detail, u.kept);
+  let s = poly(front(x,y,0,L,D,h), 'var(--edge1)', HAIR) + poly(side(x,y,0,L,D,h), 'var(--edge2)', HAIR), lines = '';
+  const n = Math.min(24, Math.round(h / 3.6));                       // paper edges
+  for (let i = 1; i < n; i++) { const z = h*i/n; lines += `M${pt(x,y+D,z)}L${pt(x+L,y+D,z)}L${pt(x+L,y,z)}` }
+  if (lines) s += `<path d="${lines}" fill="none" ${HAIR}/>`;
+  if (banded) s += poly(front(x+L/2-15,y,0,30,D,h), k.colour) + poly(front(x+L/2-15,y,0,30,D,h), '#0002');
+  return s + noteArt(x, y, h, k, banded, detail, u.kept);
 }
-/* Picks a footprint that keeps the pile wider than it is tall. */
-function grid(n) {
-  for (let k = 1; ; k++) for (let r = k; r <= 2 * k; r++) if (n <= k * r * k * 4) return [k, r];
+/* A coin stack from height z0 to z1. */
+const drum = (cx, cy, r, z0, z1) => { const [a, b] = pt(cx, cy, 0), w = r*RX, d = r*RY; return `M${(a-w).toFixed(1)} ${(b-z1).toFixed(1)}V${(b-z0).toFixed(1)}A${w} ${d} 0 0 0 ${(a+w).toFixed(1)} ${(b-z0).toFixed(1)}V${(b-z1).toFixed(1)}` };
+const lid = (cx, cy, r, z, fill, more = '') => { const [a, b] = pt(cx, cy, z); return `<ellipse cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" rx="${(r*RX).toFixed(1)}" ry="${(r*RY).toFixed(1)}" fill="${fill}" ${more}/>` };
+function coinStack(u, h, n, detail) {
+  const r = u.k.d/2, cx = u.x + u.w/2, cy = u.y + u.d/2, m = u.k.metal; let s = `<path d="${drum(cx,cy,r,0,h)}Z" fill="var(--${m}2)"/>`;
+  if (detail && n > 1) { let lines = ''; const q = Math.min(n, 20), [a, b] = pt(cx, cy, 0);
+    for (let i = 1; i < q; i++) lines += `M${a-r*RX} ${b-h*i/q}A${r*RX} ${r*RY} 0 0 0 ${a+r*RX} ${b-h*i/q}`;
+    s += `<path d="${lines}" fill="none" stroke="var(--${m}3)" stroke-width=".8" vector-effect="non-scaling-stroke"/>` }
+  s += lid(cx, cy, r, h, `var(--${m}1)`, `stroke="var(--${m}3)" stroke-width=".8" vector-effect="non-scaling-stroke"`);
+  return s + (detail ? lid(cx, cy, r*.8, h, 'none', `stroke="var(--${m}3)" stroke-width=".7"`) + `<g ${flat(cx, cy, h)}><text y="${u.k.d*.17}" text-anchor="middle" style="font:800 ${u.k.d*.48}px Besley,Georgia,serif;fill:var(--${m}4)">${u.k.v}</text></g>` : '');
 }
-/* total = notes in the pile, keep = notes still there after a purchase (the rest flash red). */
-function pile(total, keep, value) {
-  const colour = DENS.find(d => d[0] === value)[3], n = Math.ceil(total / 100), [nx, ny] = grid(Math.max(1, n)), per = nx * ny;
-  const gap = n > 300 ? 0 : 9, sx = L + gap, sy = D + gap, detail = n <= 120, levels = Math.ceil(n / per);
-  const W = nx * sx - gap, H = ny * sy - gap;
-  const has = (i, j, l) => i < nx && j < ny && l * per + j * nx + i < n;
-  // A few loose notes are laid out one by one, since a thin stack would look like a single note.
-  if (total <= 6) {
-    let s = '';
-    for (let i = 0; i < total; i++) { const y = i * 78; s += i < keep ? poly(top_(4,y+5,0,L,D),'var(--shade)') + noteArt(0,y,1,value,null,true) : gone(poly(top_(0,y,0,L,D),'var(--red)'), poly(top_(0,y,0,L,D),'none',GHOST)) }
-    return {s, W:L, D:Math.max(D, total*78-12), H:2};
-  }
-  let s = n ? poly([pt(-10,H+4,0),pt(W,H+Math.min(60,levels*T*.6)+8,0),pt(W+14,H,0),pt(W+14,0,0),pt(0,0,0)], 'var(--shade)') : '', ghosts = '', red = '';
-  for (let l = 0; l < levels; l++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const at = l * per + j * nx + i; if (at >= n) continue;
-    const count = Math.min(100, total - at * 100), kept = Math.max(0, Math.min(count, keep - at * 100)), x = i * sx, y = j * sy, z = l * T;
-    // Skip bundles that are fully buried
-    const seen = !gap ? !(has(i,j,l+1) && has(i+1,j,l) && has(i,j+1,l)) || (at + per + 1) * 100 > keep : true;
-    if (kept && seen) s += bundle(x, y, z, Math.max(.6, kept * T / 100), value, colour, kept === 100, detail);
-    if (kept < count) { const z0 = z + kept*T/100, h = (count-kept)*T/100;
-      const face = (ps, fill) => { red += poly(ps, fill); ghosts += poly(ps, 'none', GHOST) };
-      if (gap || !has(i,j+1,l)) face(front(x,y,z0,L,D,h), 'var(--red2)');
-      if (gap || !has(i+1,j,l)) face(side(x,y,z0,L,D,h), 'var(--red3)');
-      if (gap || !has(i,j,l+1)) face(top_(x,y,z0+h,L,D), 'var(--red)'); }
-  }
-  if (!gap) ghosts = ghosts.replaceAll('stroke-width="2" stroke-dasharray="6 4"', 'stroke-width=".7" stroke-opacity=".55"');
-  return {s: s + gone(red, ghosts), W, D: H, H: levels * T};
-}
-/* Removed money: a red block that flashes once a second, under an outline that always shows. */
-const gone = (red, lines) => red && `<g class="gone" style="animation-delay:-${Math.round(performance.now() % 1000)}ms">${red}</g>${lines}`;
-const GHOST = 'stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"';
 
-function bounds(p) { return {x0:-p.D*C-12, x1:p.W*C+16, y0:-p.H, y1:(p.W+p.D)*S+20} }
-
-function drawStage(total, keep) {
-  const svg = $('pile'), p = pile(total, keep, den), {x0, x1, y0, y1} = bounds(p);
-  const pw = svg.clientWidth || 700, ph = svg.clientHeight || 400, u = Math.max((x1-x0)/(pw-8), (y1-y0)/(ph-32));
-  const vw = pw*u, vh = ph*u, left = (x0+x1)/2 - vw/2;
-  svg.setAttribute('viewBox', [left, (y0 + y1)/2 - vh/2, vw, vh].map(v => v.toFixed(1)).join(' '));
-  svg.setAttribute('aria-label', `${int(total)} notes drawn to scale`);
-  svg.innerHTML = p.s;
+/* How many pieces go in each stack. Small amounts lie loose; stacks only grow once the table is full. */
+function stackSize(k, n) {
+  if (n <= 12) return 1;
+  if (k.coin) { if (n <= 400) return 10; const roll = k.v === 25 || k.v === 5 ? 40 : 50; for (let l = 1; l < 8; l++) if (n / (roll*l) <= 60 * l ** 1.5) return roll * l; return roll * 8 }
+  if (n <= 500) return 25;
+  for (let l = 1; ; l++) if (n / (100*l) <= 24 * l ** 1.5) return 100 * l;
 }
+const MOST = 900;   // coin stacks drawn per kind; beyond this each one stands for several
+
+/* Turns counts of kept and removed pieces into stacks laid out on a table. */
+function layout(keep, gone) {
+  const units = []; let stands = 0;
+  for (const k of KINDS) {
+    let a = keep[k.v] || 0, n = a + (gone[k.v] || 0); if (!n) continue;
+    const size = stackSize(k, n), m = k.coin ? Math.max(1, Math.ceil(n / size / MOST)) : 1;
+    if (m > 1) { stands = size * m; a = Math.round(a/m); n = Math.round(n/m) }
+    for (let i = 0; i < n; i += size) { const c = Math.min(size, n - i); units.push({k, c, kept: Math.max(0, Math.min(c, a - i)), banded: !k.coin && c >= 100 && c === size, w: k.coin ? k.d : L, d: k.coin ? k.d : D, t: k.coin ? k.t : T}) }
+  }
+  const notes = units.filter(u => !u.k.coin), coins = units.filter(u => u.k.coin), gap = units.length > 150 ? 10 : 24;
+  const cell = 34, nx = L + gap, ny = D + gap;
+  // Try table widths and take the one that shows everything largest
+  const depth = w => Math.ceil(notes.length / Math.max(1, Math.floor((w + gap) / nx))) * ny + Math.ceil(coins.length / Math.max(1, Math.floor((w + 8) / cell))) * cell;
+  let W = 0, best = Infinity;
+  for (let i = 1; i <= 70; i++) { const w = notes.length ? i * nx - gap : i * cell - 8, sum = w + depth(w); if (sum < best) { best = sum; W = w } }
+  const cols = Math.max(1, Math.floor((W + gap) / nx)), cc = Math.max(1, Math.floor((W + 8) / cell)), y1 = Math.ceil(notes.length / cols) * ny;
+  notes.forEach((u, i) => { u.x = i % cols * nx; u.y = Math.floor(i / cols) * ny });
+  coins.forEach((u, i) => { u.x = i % cc * cell + (26 - u.w)/2; u.y = y1 + Math.floor(i / cc) * cell + (26 - u.d)/2 });
+  return {units, stands};
+}
+function drawStage(keep, gone) {
+  const svg = $('pile'), {units, stands} = layout(keep, gone), detail = units.length <= 130;
+  const line = units.filter(u => u.kept < u.c).length > 120 ? THIN : DASH;
+  let shade = '', s = '', red = '', edge = '', x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  /* Removed money: red blocks that flash once a second, under outlines that always show. */
+  const flush = () => { if (red) s += `<g class="gone" style="animation-delay:-${Math.round(performance.now() % 1000)}ms">${red}</g>${edge}`; red = edge = '' };
+  for (const u of units) {
+    const {x, y, w, d} = u, h = u.c * u.t, z = u.kept * u.t, drop = Math.min(26, 4 + h * .5), r = w/2, cx = x + r, cy = y + d/2;
+    shade += u.k.coin ? lid(cx + drop*.3, cy + drop*.7, r, 0, 'var(--shade)') : poly(top_(x + drop*.3, y + drop, 0, w, d), 'var(--shade)');
+    if (u.kept) { flush(); s += u.k.coin ? coinStack(u, z, u.kept, detail) : noteStack(u, z, u.banded && u.kept === u.c, detail) }
+    if (u.kept < u.c) {
+      if (u.k.coin) { red += `<path d="${drum(cx,cy,r,z,h)}Z" fill="var(--red2)"/>` + lid(cx,cy,r,h,'var(--red)'); edge += `<path d="${drum(cx,cy,r,z,h)}" fill="none" ${line}/>` + lid(cx,cy,r,h,'none',line) }
+      else for (const [ps, fill] of [...(h - z > .5 ? [[front(x,y,z,w,d,h-z),'var(--red2)'],[side(x,y,z,w,d,h-z),'var(--red3)']] : []), [top_(x,y,h,w,d),'var(--red)']]) { red += poly(ps, fill); edge += poly(ps, 'none', line) }
+    }
+    x0 = Math.min(x0, (x-y-d)*C); x1 = Math.max(x1, (x+w-y)*C); y0 = Math.min(y0, (x+y)*S - h); y1 = Math.max(y1, (x+y+w+d)*S + drop*.7);
+  }
+  flush();
+  if (!units.length) { x0 = y0 = 0; x1 = y1 = 100 }
+  const pw = svg.clientWidth || 700, ph = svg.clientHeight || 400, u = Math.max((x1-x0)/(pw-12), (y1-y0)/(ph-28), .16);
+  svg.setAttribute('viewBox', [(x0+x1-pw*u)/2, (y0+y1-ph*u)/2, pw*u, ph*u].map(v => v.toFixed(1)).join(' '));
+  svg.innerHTML = shade + s;
+  return stands;
+}
+
+/* ---------- Counting: whole cents, so every split adds up exactly ---------- */
+function split(c) {
+  const n = {}, start = KINDS.findIndex(k => k.v === den);
+  KINDS.forEach((k, i) => { if (i < start || (k.coin && !coins) || (!high && i > start && !k.coin)) return; const q = Math.floor(c / k.v); if (q) { n[k.v] = q; c -= q * k.v } });
+  return {n, rest: c};
+}
+const list = n => KINDS.filter(k => n[k.v]).map(k => `${int(n[k.v])} ${n[k.v] === 1 ? k.one : k.many}`);
+const total = (n, f) => KINDS.reduce((s, k) => s + (n[k.v] || 0) * f(k), 0);
 
 /* ---------- Readouts ---------- */
-const metric = mm => mm < 10 ? mm.toFixed(1) + ' mm' : mm < 1000 ? (mm/10).toFixed(mm < 100 ? 1 : 0) + ' cm' : (mm/1000).toFixed(1) + ' m';
-const imperial = mm => { const i = mm / 25.4; return i < 36 ? i.toFixed(i < 10 ? 1 : 0) + ' in' : (i/12).toFixed(1) + ' ft' };
+const metric = mm => mm < 10 ? mm.toFixed(1) + ' mm' : mm < 1000 ? (mm/10).toFixed(mm < 100 ? 1 : 0) + ' cm' : mm < 1e6 ? (mm/1000).toFixed(mm < 1e5 ? 1 : 0) + ' m' : (mm/1e6).toFixed(1) + ' km';
+const imperial = mm => { const i = mm / 25.4; return i < 36 ? i.toFixed(i < 1 ? 2 : i < 10 ? 1 : 0) + ' in' : i < 63360 ? int(+(i/12).toFixed(i < 1200 ? 1 : 0)) + ' ft' : (i/63360).toFixed(1) + ' mi' };
+const mass = g => g < 1000 ? +g.toFixed(1) + ' g' : int(+(g/1000).toFixed(g < 1e5 ? 1 : 0)) + ' kg';
 const pos = v => Math.round(1000 * Math.log(Math.max(MIN, v) / MIN) / Math.log(MAX / MIN));
 
 function render(from) {
-  const a = accounts[acct], bal = a.bal, d = DENS.find(x => x[0] === den), notes = Math.floor(bal / den), change = cents(bal - notes * den);
-  const after = Math.max(0, cents(bal - cost)), keep = Math.floor(after / den);
+  const bal = accounts[acct].bal, cb = Math.round(bal * 100), cc = Math.min(cb, Math.round(cost * 100)), after = (cb - cc) / 100;
+  // What stays and what goes are counted separately, so the red money is worth exactly the purchase
+  const keep = split(cb - cc), gone = split(cc), all = {};
+  for (const k of KINDS) { const q = (keep.n[k.v] || 0) + (gone.n[k.v] || 0); if (q) all[k.v] = q }
+  const kinds = list(all), notes = total(all, k => !k.coin), metal = total(all, k => !!k.coin), stands = drawStage(keep.n, gone.n);
+  const rest = (keep.rest + gone.rest) / 100, plural = (n, w) => `${int(n)} ${w}${n === 1 ? '' : 's'}`;
   if (from !== 'amt') $('amt').value = bal.toLocaleString('en-US', {minimumFractionDigits: bal % 1 ? 2 : 0});
   if (from !== 'slide') $('slide').value = pos(bal);
   $('slide').setAttribute('aria-valuetext', usd(bal));
   if (from !== 'cost') $('cost').value = cost || '';
-  $('head').textContent = `${usd(bal)} is ${int(notes)} ${notes === 1 ? d[1] : d[2]}`;
-  const b = Math.floor(notes / 100), loose = notes % 100;
-  $('sub').textContent = [b && `${int(b)} bank bundle${b > 1 ? 's' : ''} of 100`, loose && `${loose} loose note${loose > 1 ? 's' : ''}`, change && `${usd(change)} in change`].filter(Boolean).join(', ') || 'Nothing to stack yet';
-  $('facts').innerHTML = [['Total in one stack', metric(notes*.109)], ['In US units', imperial(notes*.109)], ['Total weight', notes < 1000 ? notes + ' g' : (notes/1000).toFixed(1) + ' kg']].map(f => `<div><dt>${f[0]}</dt><dd class="num">${f[1]}</dd></div>`).join('');
+  $('head').textContent = `${usd(bal)} is ` + (kinds.length === 1 && !rest ? kinds[0] : [notes && plural(notes, 'note'), metal && plural(metal, 'coin')].filter(Boolean).join(' and ') || 'too small to show');
+  const extra = (rest ? ` ${usd(rest)} isn’t shown because it’s too small for ${high ? 'notes' : 'these notes'}.` : '') + (stands ? ` Each full stack stands for ${int(stands)} coins.` : '');
+  $('sub').textContent = (kinds.length ? kinds.join(', ') + '.' : 'Nothing to lay out yet.') + extra;
+  $('pile').setAttribute('aria-label', `${kinds.join(', ')} laid out on a table`);
+  $('facts').innerHTML = [['Total in one stack', metric(total(all, k => k.t))], ['In US units', imperial(total(all, k => k.t))], ['Total weight', mass(total(all, k => k.g))]].map(f => `<div><dt>${f[0]}</dt><dd class="num">${f[1]}</dd></div>`).join('');
   document.querySelectorAll('#buys button').forEach((e, i) => e.setAttribute('aria-pressed', BUYS[i][1] === cost));
   $('undo').disabled = !cost; $('undo').style.opacity = cost ? 1 : .5;
-  const over = cents(cost - bal), pct = bal ? 100 * Math.min(1, cost / bal) : 0, taken = notes - keep;
+  const over = cents(cost - bal), pct = bal ? 100 * Math.min(1, cost / bal) : 0;
   const share = pct && pct < 10 ? pct.toFixed(1) : Math.round(pct);
   $('stay').style.width = (bal ? 100 - pct : 0) + '%'; $('go').style.width = pct + '%';
   $('now').textContent = usd(bal); $('minus').textContent = (cost ? '−' : '') + usd(cost);
@@ -232,22 +288,28 @@ function render(from) {
     : over > 0 ? 'This account can’t cover it.' : `That’s ${share}% of your total.`;
   if (cost) {
     $('head').textContent = over > 0 ? `You’d be ${usd(over)} short` : `You’d have ${usd(after)} left`;
-    $('sub').textContent = over > 0 ? `A ${usd(cost)} purchase takes all ${int(notes)} ${notes === 1 ? d[1] : d[2]}, and more.`
-      : `A ${usd(cost)} purchase takes ${int(taken)} of your ${int(notes)} ${notes === 1 ? d[1] : d[2]}. What’s gone flashes red.`;
+    $('sub').textContent = over > 0 ? `A ${usd(cost)} purchase takes everything, and more.` : `A ${usd(cost)} purchase takes ${list(gone.n).join(', ') || 'only change'}. What’s gone flashes red.` + extra;
   }
-  drawStage(notes, keep);
-  try { localStorage.setItem('cv-state', JSON.stringify({acct, den, cost, a: accounts.map(x => [x.bal])})) } catch {}
+  try { localStorage.setItem('cv-state', JSON.stringify({v:2, acct, den, high, coins, cost, a: accounts.map(x => [x.bal])})) } catch {}
 }
 /* ---------- Controls ---------- */
 try { const s = JSON.parse(localStorage.getItem('cv-state')); if (s) {
   s.a.forEach((v, i) => { accounts[i].bal = parse(v[0]); });
-  acct = accounts[s.acct] ? s.acct : 0; den = DENS.some(d => d[0] === s.den) ? s.den : 20; cost = parse(s.cost);
+  acct = accounts[s.acct] ? s.acct : 0; high = !!s.high; coins = s.coins !== false; const d = s.v ? s.den : s.den * 100; den = KINDS.some(k => k.v === d) ? d : 2000; cost = parse(s.cost);
 } } catch {}
 $('accts').innerHTML = accounts.map((a, i) => `<label><input type="radio" name="acct" id="acct${i}" value="${i}" ${i === acct ? 'checked' : ''}>${a.name}</label>`).join('');
-$('dens').innerHTML = DENS.map(d => `<label><input type="radio" name="den" id="den${d[0]}" value="${d[0]}" ${d[0] === den ? 'checked' : ''}><span class="sw" style="background:${d[3]}"></span>$${d[0]}</label>`).join('');
+const drawKinds = () => {
+  const chip = k => `<label><input type="radio" name="den" id="den${k.v}" value="${k.v}" ${k.v === den ? 'checked' : ''}><span class="${k.coin ? 'dot ' + k.metal : 'sw'}" style="background:${k.colour || ''}"></span>${k.coin ? k.v + '¢' : '$' + k.v/100}</label>`;
+  $('dens').innerHTML = KINDS.filter(k => coins || !k.coin).map(chip).join('');
+  $('denlab').textContent = high ? 'Start from' : 'Kind';
+  $('high').checked = high; $('single').checked = !high; $('coins').checked = coins;
+};
+drawKinds();
 $('buys').innerHTML = BUYS.map(b => `<button type="button">${b[0]} ${usd(b[1])}</button>`).join('');
 $('accts').onchange = e => { acct = +e.target.value; cost = 0; render() };
 $('dens').onchange = e => { den = +e.target.value; render() };
+$('mode').onchange = e => { high = e.target.id === 'high'; if (high) den = KINDS[0].v; drawKinds(); render() };
+$('coins').onchange = e => { coins = e.target.checked; if (!coins && den < 100) den = high ? KINDS[0].v : 2000; drawKinds(); render() };
 $('amt').oninput = e => { accounts[acct].bal = Math.min(MAX, parse(e.target.value)); render('amt') };
 $('amt').onchange = () => render();
 $('slide').oninput = e => { const v = MIN * (MAX/MIN) ** (e.target.value/1000), m = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); accounts[acct].bal = Math.round(v/m)*m; render('slide') };
