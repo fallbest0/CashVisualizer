@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>CashVisualizer</title>
-<meta name="claude:search" content="Interactive mock-up of a site that shows an account balance as a pile of real banknotes drawn to scale beside a mug, a chair or a person. Pick an account, amount and note size, try a purchase and the notes it takes flash red. Pink and green, with a light and dark mode switch. Also: money visualizer, cash stack calculator.">
+<meta name="claude:search" content="Interactive mock-up of a site that shows an account balance as a pile of real banknotes drawn to scale. Pick an account, amount and note size, try a purchase and the notes it takes flash red. Pink and green, with a light and dark mode switch. Also: money visualizer, cash stack calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@600;800&family=Figtree:wght@400;600&display=swap">
@@ -17,7 +17,7 @@ try { const t = localStorage.getItem('cv-theme'); if (t) document.documentElemen
   --stage:light-dark(#f7c5bf,#43212f); --shade:light-dark(#e5a59f,#2f1520); --line:light-dark(#d5dcd8,#4b343e);
   --field:light-dark(#fff,#25161d); --go:light-dark(#12291f,#f8e9e6); --on:light-dark(#fff,#170e13);
   --paper:light-dark(#d3e5cf,#b5d3b3); --edge1:light-dark(#a9c6a6,#86ab86); --edge2:light-dark(#86aa87,#638a69); --print:#2c5c43;
-  --obj1:light-dark(#fff,#f0dcd8); --obj2:light-dark(#e9dcd9,#c9a9aa); --obj3:light-dark(#c9b3b0,#96737a); --red:light-dark(#dc1626,#ff3b3b); --red2:light-dark(#b00d1b,#d32029); --red3:light-dark(#8a0612,#a5141d); --coffee:#4d2c21; --warn:light-dark(#b3261e,#ff9d92)}
+  --red:light-dark(#dc1626,#ff3b3b); --red2:light-dark(#b00d1b,#d32029); --red3:light-dark(#8a0612,#a5141d); --warn:light-dark(#b3261e,#ff9d92)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -139,7 +139,6 @@ const poly = (ps, fill, more = '') => `<path d="M${ps.map(p => p.map(v => v.toFi
 const top_ = (x,y,z,w,d) => [pt(x,y,z),pt(x+w,y,z),pt(x+w,y+d,z),pt(x,y+d,z)];
 const front = (x,y,z,w,d,h) => [pt(x,y+d,z),pt(x+w,y+d,z),pt(x+w,y+d,z+h),pt(x,y+d,z+h)];
 const side = (x,y,z,w,d,h) => [pt(x+w,y,z),pt(x+w,y+d,z),pt(x+w,y+d,z+h),pt(x+w,y,z+h)];
-const box = (x,y,z,w,d,h,a,b,c) => poly(front(x,y,z,w,d,h),b) + poly(side(x,y,z,w,d,h),c) + poly(top_(x,y,z+h,w,d),a);
 const HAIR = 'stroke="var(--print)" stroke-width=".6" stroke-opacity=".6" vector-effect="non-scaling-stroke"';
 
 function noteArt(x, y, z, value, band, detail) {
@@ -194,28 +193,15 @@ function pile(total, keep, value) {
 const gone = (red, lines) => red && `<g class="gone" style="animation-delay:-${Math.round(performance.now() % 1000)}ms">${red}</g>${lines}`;
 const GHOST = 'stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"';
 
-/* Things to compare with. Each is drawn standing on (0,0), true to size. */
-const THINGS = {
-  mug: {name:'Coffee mug', r:60, h:126, w:88, l:54, s:() => { const a=50,b=29,h=95;
-    return `<ellipse cx="14" cy="6" rx="62" ry="31" fill="var(--shade)"/><path d="M44 ${-h+22}q40-6 38 24t-42 32" fill="none" stroke="var(--obj3)" stroke-width="11"/><path d="M${-a} ${-h}V0A${a} ${b} 0 0 0 ${a} 0V${-h}Z" fill="var(--obj2)"/><path d="M12 ${b-1}A${a} ${b} 0 0 0 ${a} 0V${-h}H12Z" fill="var(--obj3)"/><ellipse cy="${-h}" rx="${a}" ry="${b}" fill="var(--obj1)"/><ellipse cy="${-h+3}" rx="${a-6}" ry="${b-5}" fill="var(--coffee)"/>` }},
-  chair: {name:'Dining chair', r:300, h:1080, w:400, l:385, s:() => { const q=[ 'var(--obj1)','var(--obj2)','var(--obj3)' ], b=(...a)=>box(...a,...q);
-    return poly(top_(-200,-180,0,460,440),'var(--shade)') + b(-210,-210,0,40,40,850)+b(170,-210,0,40,40,850)+b(-170,-205,560,340,25,70)+b(-170,-205,720,340,25,110)+b(-210,170,0,40,40,430)+b(170,170,0,40,40,430)+b(-215,-170,430,430,390,40) }},
-  person: {name:'Person, 1.7 m', r:330, h:1700, w:345, l:300, s:() =>
-    `<ellipse cx="60" cy="10" rx="330" ry="120" fill="var(--shade)"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-75-800L-90-40M75-800L90-40" stroke="var(--obj3)" stroke-width="140"/><path d="M-190-1300L-250-830M190-1300L250-830" stroke="var(--obj2)" stroke-width="95"/></g><path d="M-215-1330Q-200-1420-90-1425H90Q200-1420 215-1330L160-760H-160Z" fill="var(--obj1)"/><path d="M40-1425H90Q200-1420 215-1330L160-760H70Z" fill="var(--obj2)"/><rect x="-48" y="-1500" width="96" height="100" rx="30" fill="var(--obj3)"/><ellipse cy="-1575" rx="98" ry="125" fill="var(--obj2)"/>` }
-};
 function bounds(p) { return {x0:-p.D*C-12, x1:p.W*C+16, y0:-p.H, y1:(p.W+p.D)*S+20} }
 
 function drawStage(total, keep) {
-  const svg = $('pile'), p = pile(total, keep, den), big = Math.max(p.W, p.D, p.H);
-  const t = THINGS[big < 420 ? 'mug' : big < 1000 ? 'chair' : 'person'], b = bounds(p);
-  const cx = b.x1 + t.l + big * .04, cy = (p.W + p.D) * S * .5;   // beside the pile, at the same depth
-  const x0 = b.x0, x1 = cx + t.w, y0 = Math.min(b.y0, cy - t.h), y1 = Math.max(b.y1, cy + t.r * .7);
-  const pw = svg.clientWidth || 700, ph = svg.clientHeight || 400, u = Math.max((x1-x0)/(pw-4), (y1-y0)/(ph-44));
+  const svg = $('pile'), p = pile(total, keep, den), {x0, x1, y0, y1} = bounds(p);
+  const pw = svg.clientWidth || 700, ph = svg.clientHeight || 400, u = Math.max((x1-x0)/(pw-8), (y1-y0)/(ph-32));
   const vw = pw*u, vh = ph*u, left = (x0+x1)/2 - vw/2;
-  svg.setAttribute('viewBox', [left, (y0 + y1 + 24*u)/2 - vh/2, vw, vh].map(v => v.toFixed(1)).join(' '));
-  svg.setAttribute('aria-label', `${int(total)} notes drawn to scale beside a ${t.name.toLowerCase()}`);
-  svg.innerHTML = `<g transform="translate(${cx} ${cy})">${t.s()}</g>` + p.s +
-    `<text x="${cx}" y="${cy + t.r*.62 + 22*u}" text-anchor="middle" style="font-size:${15*u}px">${t.name}</text>`;
+  svg.setAttribute('viewBox', [left, (y0 + y1)/2 - vh/2, vw, vh].map(v => v.toFixed(1)).join(' '));
+  svg.setAttribute('aria-label', `${int(total)} notes drawn to scale`);
+  svg.innerHTML = p.s;
 }
 
 /* ---------- Readouts ---------- */
