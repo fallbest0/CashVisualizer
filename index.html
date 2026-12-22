@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>CashVisualizer</title>
-<meta name="claude:search" content="Interactive mock-up of a site that shows an account balance as a pile of real banknotes drawn to scale beside a mug, a chair or a person. Pick an account, amount and note size, try a purchase to see which notes leave, split the cash into piles, and see how many weeks it lasts. Pink and green, with a light and dark mode switch. Also: money visualizer, cash stack calculator, budget visualizer.">
+<meta name="claude:search" content="Interactive mock-up of a site that shows an account balance as a pile of real banknotes drawn to scale beside a mug, a chair or a person. Pick an account, amount and note size, try a purchase to see which notes leave. Pink and green, with a light and dark mode switch. Also: money visualizer, cash stack calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@600;800&family=Figtree:wght@400;600&display=swap">
@@ -17,7 +17,7 @@ try { const t = localStorage.getItem('cv-theme'); if (t) document.documentElemen
   --stage:light-dark(#f7c5bf,#43212f); --shade:light-dark(#e5a59f,#2f1520); --line:light-dark(#d5dcd8,#4b343e);
   --field:light-dark(#fff,#25161d); --go:light-dark(#12291f,#f8e9e6); --on:light-dark(#fff,#170e13);
   --paper:light-dark(#d3e5cf,#b5d3b3); --edge1:light-dark(#a9c6a6,#86ab86); --edge2:light-dark(#86aa87,#638a69); --print:#2c5c43;
-  --obj1:light-dark(#fff,#f0dcd8); --obj2:light-dark(#e9dcd9,#c9a9aa); --obj3:light-dark(#c9b3b0,#96737a); --coffee:#4d2c21; --warn:light-dark(#b3261e,#ff9d92)}
+  --obj1:light-dark(#fff,#f0dcd8); --obj2:light-dark(#e9dcd9,#c9a9aa); --obj3:light-dark(#c9b3b0,#96737a); --glass:light-dark(#fff,#f8e9e6); --coffee:#4d2c21; --warn:light-dark(#b3261e,#ff9d92)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -25,10 +25,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 h1,h2,.num{font-family:Besley,Georgia,serif;font-weight:800;line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
 h1{font-size:clamp(32px,4.6vw,52px)} h2{font-size:clamp(28px,3.4vw,40px)}
 p{margin:0;max-width:62ch} .soft{color:var(--soft)} small{font-size:14px}
-header,main>section,footer{padding-inline:max(5vw,16px,calc((100% - 1240px)/2))}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:12px;background:var(--stage)}
+header,footer{padding-inline:clamp(16px,3vw,44px)}
+header{display:flex;align-items:center;gap:4px 24px;height:68px;position:sticky;top:0;z-index:2;background:var(--stage)}
 header b{font:800 20px Besley,Georgia,serif;margin-right:auto}
-nav{display:flex;flex-wrap:wrap;gap:0 20px} nav a{color:inherit;text-decoration:none;font-weight:600;line-height:44px} nav a:hover{text-decoration:underline;text-underline-offset:4px}
 input,button{font:inherit;color:inherit} button,label{cursor:pointer}
 :focus-visible,label:has(:focus-visible){outline:3px solid light-dark(#7a4bc2,#cdb0ff);outline-offset:2px}
 label :focus-visible{outline:0}
@@ -40,12 +39,12 @@ fieldset{border:0;margin:0;padding:0} legend,.lab{padding:0;font-weight:600;marg
 .theme{gap:0;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
 .theme label{border:0;border-radius:0;background:none;min-height:41px}
 .theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#see{background:var(--stage);padding-block:clamp(16px,2.5vw,36px) 0}
-#see h1{max-width:20ch}
-#sub{margin-top:10px;font-size:17px}
-#pile{display:block;width:100%;height:clamp(290px,44vh,460px)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,430px)}
+#see{background:var(--stage);position:sticky;top:68px;height:calc(100vh - 68px);height:calc(100dvh - 68px);max-height:1100px;min-height:500px;display:flex;flex-direction:column;padding:clamp(12px,2vw,28px) clamp(16px,3vw,44px) 24px}
+#sub{margin-top:8px;font-size:18px}
+#pile{display:block;width:100%;flex:1;min-height:0;height:0}
 svg text{font-family:Figtree,system-ui,sans-serif;font-weight:600;fill:var(--ink)}
-#ctl{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px clamp(28px,5vw,72px);padding-block:32px clamp(40px,5vw,64px)}
+#ctl{padding:28px clamp(16px,2.4vw,36px) 40px}
 .stack{display:grid;gap:24px;align-content:start}
 .money{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:6px;background:var(--field);padding-left:12px}
 .money:focus-within{border-color:var(--ink)}
@@ -53,38 +52,27 @@ svg text{font-family:Figtree,system-ui,sans-serif;font-weight:600;fill:var(--ink
 #amt,#cost{font:800 32px Besley,Georgia,serif;min-height:60px} .big span{font:800 32px Besley,Georgia,serif}
 input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:light-dark(#2c5c43,#b5d3b3)}
 .sw{width:10px;height:22px;border-radius:2px;box-shadow:0 0 0 1px #0003}
-#facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;border-top:1.5px solid var(--line);padding-top:16px}
-#facts dt{color:var(--soft);font-size:15px} #facts dd{margin:0;font-size:clamp(20px,2.4vw,30px)}
+#facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;border-top:1.5px solid var(--shade);padding-top:16px}
+#facts dt{color:var(--ink);font-size:15px} #facts dd{margin:0;font-size:clamp(20px,2.4vw,30px)}
 .buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:16px 0 8px}
 .buy button{min-height:63px}
 .bar{display:flex;height:34px;border-radius:4px;overflow:hidden;background:var(--line)}
 #stay{background:var(--print)} #go{background:repeating-linear-gradient(120deg,var(--stage) 0 7px,var(--shade) 7px 14px)}
 .bar i{transition:width .25s} @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0 0}
-.sum dt{color:var(--soft);font-size:15px} .sum dd{margin:0;font-size:clamp(18px,2.4vw,30px)}
+.sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 14px;margin:12px 0 0}
+.sum dt{color:var(--soft);font-size:15px} .sum dd{margin:0;font-size:18px;white-space:nowrap}
 #left{min-height:1.5em;margin-top:12px}
-#split{--shade:light-dark(#b4cdb0,#0f2119);background:light-dark(#dcebd8,#1b3328);padding-block:clamp(40px,5vw,72px)}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 40px;margin-bottom:28px}
-.top p{margin-top:10px}
-#pots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
-#pots svg{display:block;width:100%;height:210px} #pots .money{background:light-dark(#fff,#12231b)}
-#pots .rest{font-size:26px;line-height:47px}
-#last{padding-block:clamp(40px,5vw,72px)}
-#weekly{width:180px}
-#weeks{display:flex;flex-wrap:wrap;gap:6px}
-#weeks i{width:46px;height:20px;border-radius:2px;background:radial-gradient(ellipse 6px 7px,var(--print) 96%,#0000) center/100% 100%,var(--paper);outline:1px solid var(--print);outline-offset:-3px}
-#weeks i.p{background:linear-gradient(90deg,var(--paper) var(--f),var(--line) 0)}
-#weeks span{flex:0 0 100%;color:var(--soft);font-size:14px;margin-top:6px}
 .bad{color:var(--warn);font-weight:600}
 footer{background:var(--stage);padding-block:24px} footer p{max-width:90ch;font-size:15px}
-@media(max-width:760px){#ctl{grid-template-columns:minmax(0,1fr)}#pots{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}#pots svg{height:150px}}
-@media(max-width:560px){nav{order:3;width:100%}#pile{height:290px}#weeks i{width:36px;height:16px}}
+/* Narrow screens: the pile sticks to the top so it stays in view while you type */
+@media(max-width:820px){main{display:block}#see{display:contents}.say,#facts{background:var(--stage);padding:12px 16px}
+header b{font-size:18px}.theme label{padding:0 10px}#pile{height:min(36vh,280px);background:var(--stage);padding-inline:8px}#facts{border:0}#sub{font-size:16px}}
+@media(max-width:820px) and (min-height:600px){#pile{position:sticky;top:68px;z-index:1}html{scroll-padding-top:calc(80px + min(36vh,280px))}}
 </style>
 </head>
 <body>
 <header>
   <b>CashVisualizer</b>
-  <nav aria-label="Sections"><a href="#see">See it</a><a href="#cost">Spend it</a><a href="#split">Split it</a><a href="#last">Make it last</a></nav>
   <div class="seg theme" role="radiogroup" aria-label="Colour mode">
     <label><input type="radio" name="theme" id="t-light" value="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>Light</label>
     <label><input type="radio" name="theme" id="t-dark" value="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>Dark</label>
@@ -92,9 +80,10 @@ footer{background:var(--stage);padding-block:24px} footer p{max-width:90ch;font-
 </header>
 <main>
 <section id="see">
-  <h1 id="head" aria-live="polite"></h1>
-  <p id="sub"></p>
+  <div class="say"><h1 id="head" aria-live="polite"></h1>
+  <p id="sub"></p></div>
   <svg id="pile" role="img"></svg>
+  <dl id="facts"></dl>
 </section>
 <section id="ctl">
   <div class="stack">
@@ -104,10 +93,6 @@ footer{background:var(--stage);padding-block:24px} footer p{max-width:90ch;font-
       <div class="money big"><span>$</span><input id="amt" inputmode="decimal" autocomplete="off"></div>
       <input type="range" id="slide" min="0" max="1000" aria-label="Balance slider">
     </div>
-    <fieldset><legend>Show it in</legend><div class="seg" id="dens"></div></fieldset>
-    <small class="soft">Sample accounts. This mock-up isn’t connected to a bank.</small>
-  </div>
-  <div class="stack">
     <div>
       <h2><label for="cost">Add a purchase</label></h2>
       <div class="buy"><div class="money big"><span>$</span><input id="cost" inputmode="decimal" autocomplete="off" placeholder="0"></div>
@@ -119,17 +104,9 @@ footer{background:var(--stage);padding-block:24px} footer p{max-width:90ch;font-
       <dl class="sum"><div><dt>Now</dt><dd class="num" id="now"></dd></div><div><dt>Purchase</dt><dd class="num" id="minus"></dd></div><div><dt>Left after</dt><dd class="num" id="after"></dd></div></dl>
       <p id="left" aria-live="polite"></p>
     </div>
-    <dl id="facts"></dl>
+    <fieldset><legend>Show it in</legend><div class="seg" id="dens"></div></fieldset>
+    <small class="soft">Sample accounts. This mock-up isn’t connected to a bank.</small>
   </div>
-</section>
-<section id="split">
-  <div class="top"><div><h2>Most of a balance already has a job</h2><p id="potline"></p></div></div>
-  <div id="pots"></div>
-</section>
-<section id="last">
-  <div class="top"><div><h2 id="lasthead"></h2><p id="lastsub" class="soft"></p></div>
-  <div><label class="lab" for="weekly">You spend each week</label><div class="money"><span>$</span><input id="weekly" inputmode="decimal" autocomplete="off"></div></div></div>
-  <div id="weeks" role="img"></div>
 </section>
 </main>
 <footer><p>Drawn to scale from US notes: about 156 × 66 mm, 0.11 mm thick and 1 gram each, in bank bundles of 100. Band colours follow the standard US bank straps.</p></footer>
@@ -147,10 +124,10 @@ const MAX = 1e6, MIN = 1;
 const DENS = [[1,'one','ones','#2f6fd0'],[5,'five','fives','#cf3b35'],[10,'ten','tens','#f2c53d'],[20,'twenty','twenties','#7a4bc2'],[50,'fifty','fifties','#8a5a36'],[100,'hundred','hundreds','#d39b1d']];
 const BUYS = [['Groceries',140],['Phone',900],['Month’s rent',1650],['Used car',7500]];
 const accounts = [
-  {name:'Savings', bal:18400, pots:[['Emergency fund',9000],['Summer trip',2400],['Car repairs',1500]]},
-  {name:'Checking', bal:4286.5, pots:[['Rent',1650],['Bills',420],['Groceries',600]]}
+  {name:'Savings', bal:18400},
+  {name:'Checking', bal:4286.5}
 ];
-let acct = 0, den = 20, cost = 0, weekly = 650;
+let acct = 0, den = 20, cost = 0;
 
 /* ---------- Drawing: isometric, every length in millimetres ---------- */
 const L = 156, D = 66, T = 10.9, C = .866, S = .5;            // note length, depth, bundle of 100
@@ -191,7 +168,7 @@ function pile(total, keep, value) {
   // A few loose notes are laid out one by one, since a thin stack would look like a single note.
   if (total <= 6) {
     let s = '';
-    for (let i = 0; i < total; i++) { const y = i * 78; s += i < keep ? poly(top_(4,y+5,0,L,D),'var(--shade)') + noteArt(0,y,1,value,null,true) : poly(top_(0,y,0,L,D),'none',GHOST) }
+    for (let i = 0; i < total; i++) { const y = i * 78; s += i < keep ? poly(top_(4,y+5,0,L,D),'var(--shade)') + noteArt(0,y,1,value,null,true) : poly(top_(0,y,0,L,D),'var(--glass)',GHOST) }
     return {s, W:L, D:Math.max(D, total*78-12), H:2};
   }
   let s = n ? poly([pt(-10,H+4,0),pt(W,H+Math.min(60,levels*T*.6)+8,0),pt(W+14,H,0),pt(W+14,0,0),pt(0,0,0)], 'var(--shade)') : '', ghosts = '';
@@ -202,19 +179,20 @@ function pile(total, keep, value) {
     const seen = !gap ? !(has(i,j,l+1) && has(i+1,j,l) && has(i,j+1,l)) || (at + per + 1) * 100 > keep : true;
     if (kept && seen) s += bundle(x, y, z, Math.max(.6, kept * T / 100), value, colour, kept === 100, detail);
     if (kept < count) { const z0 = z + kept*T/100, h = (count-kept)*T/100;
-      ghosts += (gap || !has(i,j,l+1) ? poly(top_(x,y,z0+h,L,D),'none',GHOST) : '') + (j===ny-1||gap ? poly(front(x,y,z0,L,D,h),'none',GHOST) : '') + (i===nx-1||gap ? poly(side(x,y,z0,L,D,h),'none',GHOST) : '') }
+      ghosts += (gap || !has(i,j,l+1) ? poly(top_(x,y,z0+h,L,D),'var(--glass)',GHOST) : '') + (j===ny-1||gap ? poly(front(x,y,z0,L,D,h),'var(--glass)',GHOST) : '') + (i===nx-1||gap ? poly(side(x,y,z0,L,D,h),'var(--glass)',GHOST) : '') }
   }
+  if (!gap) ghosts = ghosts.replaceAll('stroke-width="2" stroke-dasharray="6 4"', 'stroke-width=".7" stroke-opacity=".55"');
   return {s: s + ghosts, W, D: H, H: levels * T};
 }
-const GHOST = 'stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity=".7" vector-effect="non-scaling-stroke"';
+const GHOST = 'stroke="var(--ink)" fill-opacity=".12" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"';
 
 /* Things to compare with. Each is drawn standing on (0,0), true to size. */
 const THINGS = {
-  mug: {name:'Coffee mug', r:60, h:126, w:85, s:() => { const a=50,b=29,h=95;
+  mug: {name:'Coffee mug', r:60, h:126, w:88, l:54, s:() => { const a=50,b=29,h=95;
     return `<ellipse cx="14" cy="6" rx="62" ry="31" fill="var(--shade)"/><path d="M44 ${-h+22}q40-6 38 24t-42 32" fill="none" stroke="var(--obj3)" stroke-width="11"/><path d="M${-a} ${-h}V0A${a} ${b} 0 0 0 ${a} 0V${-h}Z" fill="var(--obj2)"/><path d="M12 ${b-1}A${a} ${b} 0 0 0 ${a} 0V${-h}H12Z" fill="var(--obj3)"/><ellipse cy="${-h}" rx="${a}" ry="${b}" fill="var(--obj1)"/><ellipse cy="${-h+3}" rx="${a-6}" ry="${b-5}" fill="var(--coffee)"/>` }},
-  chair: {name:'Dining chair', r:300, h:1080, w:400, s:() => { const q=[ 'var(--obj1)','var(--obj2)','var(--obj3)' ], b=(...a)=>box(...a,...q);
+  chair: {name:'Dining chair', r:300, h:1080, w:400, l:385, s:() => { const q=[ 'var(--obj1)','var(--obj2)','var(--obj3)' ], b=(...a)=>box(...a,...q);
     return poly(top_(-200,-180,0,460,440),'var(--shade)') + b(-210,-210,0,40,40,850)+b(170,-210,0,40,40,850)+b(-170,-205,560,340,25,70)+b(-170,-205,720,340,25,110)+b(-210,170,0,40,40,430)+b(170,170,0,40,40,430)+b(-215,-170,430,430,390,40) }},
-  person: {name:'Person, 1.7 m', r:330, h:1700, w:330, s:() =>
+  person: {name:'Person, 1.7 m', r:330, h:1700, w:345, l:300, s:() =>
     `<ellipse cx="60" cy="10" rx="330" ry="120" fill="var(--shade)"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-75-800L-90-40M75-800L90-40" stroke="var(--obj3)" stroke-width="140"/><path d="M-190-1300L-250-830M190-1300L250-830" stroke="var(--obj2)" stroke-width="95"/></g><path d="M-215-1330Q-200-1420-90-1425H90Q200-1420 215-1330L160-760H-160Z" fill="var(--obj1)"/><path d="M40-1425H90Q200-1420 215-1330L160-760H70Z" fill="var(--obj2)"/><rect x="-48" y="-1500" width="96" height="100" rx="30" fill="var(--obj3)"/><ellipse cy="-1575" rx="98" ry="125" fill="var(--obj2)"/>` }
 };
 function bounds(p) { return {x0:-p.D*C-12, x1:p.W*C+16, y0:-p.H, y1:(p.W+p.D)*S+20} }
@@ -222,9 +200,9 @@ function bounds(p) { return {x0:-p.D*C-12, x1:p.W*C+16, y0:-p.H, y1:(p.W+p.D)*S+
 function drawStage(total, keep) {
   const svg = $('pile'), p = pile(total, keep, den), big = Math.max(p.W, p.D, p.H);
   const t = THINGS[big < 420 ? 'mug' : big < 1000 ? 'chair' : 'person'], b = bounds(p);
-  const cx = b.x1 + t.w * .9 + big * .1, cy = (p.W + p.D) * S * .5;   // beside the pile, at the same depth
+  const cx = b.x1 + t.l + big * .04, cy = (p.W + p.D) * S * .5;   // beside the pile, at the same depth
   const x0 = b.x0, x1 = cx + t.w, y0 = Math.min(b.y0, cy - t.h), y1 = Math.max(b.y1, cy + t.r * .7);
-  const pw = svg.clientWidth || 700, ph = svg.clientHeight || 400, u = Math.max((x1-x0)/(pw-8), (y1-y0)/(ph-62));
+  const pw = svg.clientWidth || 700, ph = svg.clientHeight || 400, u = Math.max((x1-x0)/(pw-4), (y1-y0)/(ph-44));
   const vw = pw*u, vh = ph*u, left = (x0+x1)/2 - vw/2;
   svg.setAttribute('viewBox', [left, (y0 + y1 + 24*u)/2 - vh/2, vw, vh].map(v => v.toFixed(1)).join(' '));
   svg.setAttribute('aria-label', `${int(total)} notes drawn to scale beside a ${t.name.toLowerCase()}`);
@@ -244,11 +222,10 @@ function render(from) {
   if (from !== 'slide') $('slide').value = pos(bal);
   $('slide').setAttribute('aria-valuetext', usd(bal));
   if (from !== 'cost') $('cost').value = cost || '';
-  if (from !== 'weekly') $('weekly').value = weekly;
   $('head').textContent = `${usd(bal)} is ${int(notes)} ${notes === 1 ? d[1] : d[2]}`;
   const b = Math.floor(notes / 100), loose = notes % 100;
   $('sub').textContent = [b && `${int(b)} bank bundle${b > 1 ? 's' : ''} of 100`, loose && `${loose} loose note${loose > 1 ? 's' : ''}`, change && `${usd(change)} in change`].filter(Boolean).join(', ') || 'Nothing to stack yet';
-  $('facts').innerHTML = [['Total in one stack', metric(notes*.109)], ['Or in inches', imperial(notes*.109)], ['Total weight', notes < 1000 ? notes + ' g' : (notes/1000).toFixed(1) + ' kg']].map(f => `<div><dt>${f[0]}</dt><dd class="num">${f[1]}</dd></div>`).join('');
+  $('facts').innerHTML = [['Total in one stack', metric(notes*.109)], ['In US units', imperial(notes*.109)], ['Total weight', notes < 1000 ? notes + ' g' : (notes/1000).toFixed(1) + ' kg']].map(f => `<div><dt>${f[0]}</dt><dd class="num">${f[1]}</dd></div>`).join('');
   document.querySelectorAll('#buys button').forEach((e, i) => e.setAttribute('aria-pressed', BUYS[i][1] === cost));
   $('undo').disabled = !cost; $('undo').style.opacity = cost ? 1 : .5;
   const over = cents(cost - bal), pct = bal ? 100 * Math.min(1, cost / bal) : 0, taken = notes - keep;
@@ -265,37 +242,12 @@ function render(from) {
       : `A ${usd(cost)} purchase takes ${int(taken)} of your ${int(notes)} ${notes === 1 ? d[1] : d[2]}. The outlines show what’s gone.`;
   }
   drawStage(notes, keep);
-  drawPots(from, after); drawWeeks(after, bal);
-  try { localStorage.setItem('cv-state', JSON.stringify({acct, den, cost, weekly, a: accounts.map(x => [x.bal, x.pots.map(p => p[1])])})) } catch {}
+  try { localStorage.setItem('cv-state', JSON.stringify({acct, den, cost, a: accounts.map(x => [x.bal])})) } catch {}
 }
-function drawPots(from, bal) {
-  const a = accounts[acct], used = cents(a.pots.reduce((s, p) => s + p[1], 0)), free = cents(bal - used);
-  if (from !== 'pot') $('pots').innerHTML = [...a.pots, ['Free to spend']].map((p, i) => `<div><svg id="ps${i}" aria-hidden="true"></svg>` + (i < a.pots.length ?
-    `<label class="lab" for="pot${i}">${p[0]}</label><div class="money"><span>$</span><input id="pot${i}" data-i="${i}" inputmode="decimal" autocomplete="off" value="${p[1]}"></div>` : `<span class="lab">${p[0]}</span><div class="num rest" id="rest"></div>`) + '</div>').join('');
-  $('rest').textContent = usd(Math.max(0, free));
-  $('potline').className = free < 0 ? 'bad' : '';
-  $('potline').textContent = free < 0 ? `These piles need ${usd(-free)} more than ${cost ? 'you’d have after this purchase' : 'the account holds'}.` : `Set aside what’s spoken for. The last pile is what’s really yours to spend${cost ? ' after this purchase' : ''}: ${usd(free)}.`;
-  // One shared scale, so the piles can be compared by eye
-  const ps = [...a.pots.map(p => p[1]), Math.max(0, free)].map(v => { const n = Math.floor(v / den); return pile(n, n, den) }), bs = ps.map(bounds);
-  const el = $('ps0'), w = el.clientWidth || 260, h = el.clientHeight || 200;
-  const u = Math.max(...bs.map(b => Math.max((b.x1-b.x0)/w, (b.y1-b.y0)/(h-14))));
-  ps.forEach((p, i) => { const b = bs[i]; $('ps'+i).setAttribute('viewBox', `${b.x0} ${b.y1 - (h-10)*u} ${w*u} ${h*u}`); $('ps'+i).innerHTML = p.s });
-}
-function drawWeeks(bal, before) {
-  const n = weekly ? bal / weekly : 0, full = Math.floor(n), CAP = 260;
-  if (!weekly) { $('lasthead').textContent = 'How long would it last?'; $('lastsub').textContent = 'Enter what you spend in a week.'; $('weeks').innerHTML = ''; return }
-  $('lasthead').textContent = full > 104 ? `It would last about ${(n/52.18).toFixed(1)} years` : `It would last ${full} week${full === 1 ? '' : 's'}`;
-  const end = new Date(); end.setDate(end.getDate() + Math.floor(n * 7));
-  $('lastsub').textContent = `With no money coming in, it runs out around ${end.toLocaleDateString('en-US', n > 520 ? {year:'numeric'} : {month:'long', day:'numeric', year:'numeric'})}. Each note is one week.${cost && before > bal ? ` The purchase costs you ${((before - bal)/weekly).toFixed(1)} weeks.` : ''}`;
-  const part = n - full;
-  $('weeks').innerHTML = '<i></i>'.repeat(Math.min(full, CAP)) + (full < CAP && part > .01 ? `<i class="p" style="--f:${part*100}%"></i>` : '') + (full > CAP ? `<span>and ${int(full - CAP)} more weeks</span>` : '');
-  $('weeks').setAttribute('aria-label', `${full} weeks of spending`);
-}
-
 /* ---------- Controls ---------- */
 try { const s = JSON.parse(localStorage.getItem('cv-state')); if (s) {
-  s.a.forEach((v, i) => { accounts[i].bal = parse(v[0]); v[1].forEach((x, j) => accounts[i].pots[j][1] = parse(x)) });
-  acct = accounts[s.acct] ? s.acct : 0; den = DENS.some(d => d[0] === s.den) ? s.den : 20; cost = parse(s.cost); weekly = parse(s.weekly);
+  s.a.forEach((v, i) => { accounts[i].bal = parse(v[0]); });
+  acct = accounts[s.acct] ? s.acct : 0; den = DENS.some(d => d[0] === s.den) ? s.den : 20; cost = parse(s.cost);
 } } catch {}
 $('accts').innerHTML = accounts.map((a, i) => `<label><input type="radio" name="acct" id="acct${i}" value="${i}" ${i === acct ? 'checked' : ''}>${a.name}</label>`).join('');
 $('dens').innerHTML = DENS.map(d => `<label><input type="radio" name="den" id="den${d[0]}" value="${d[0]}" ${d[0] === den ? 'checked' : ''}><span class="sw" style="background:${d[3]}"></span>$${d[0]}</label>`).join('');
@@ -308,8 +260,6 @@ $('slide').oninput = e => { const v = MIN * (MAX/MIN) ** (e.target.value/1000), 
 $('buys').onclick = e => { const i = [...$('buys').children].indexOf(e.target); if (i >= 0) { cost = cost === BUYS[i][1] ? 0 : BUYS[i][1]; render() } };
 $('cost').oninput = e => { cost = parse(e.target.value); render('cost') };
 $('undo').onclick = () => { cost = 0; render() };
-$('weekly').oninput = e => { weekly = parse(e.target.value); render('weekly') };
-$('pots').oninput = e => { accounts[acct].pots[e.target.dataset.i][1] = parse(e.target.value); render('pot') };
 
 const mq = matchMedia('(prefers-color-scheme: dark)');
 const syncTheme = () => { $((root.dataset.theme || (mq.matches ? 'dark' : 'light')) === 'dark' ? 't-dark' : 't-light').checked = true };
@@ -317,7 +267,7 @@ document.querySelector('.theme').onchange = e => { root.dataset.theme = e.target
 mq.addEventListener('change', syncTheme);
 const themeWatch = new MutationObserver(syncTheme); themeWatch.observe(root, {attributes:true, attributeFilter:['data-theme']});
 syncTheme(); render();
-let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; render() } });
+const fit = new ResizeObserver(() => render('resize')); fit.observe($('pile'));
 }
 </script>
 </body>
