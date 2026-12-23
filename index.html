@@ -76,7 +76,8 @@ input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:light-dark(
 .seg button{white-space:nowrap} .seg .main{background:var(--go);color:var(--on);border-color:var(--go)} button:disabled{opacity:.45;cursor:default}
 .hours{font-size:26px} .days{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
 .days i{width:22px;height:22px;border-radius:3px;background:linear-gradient(0deg,var(--red) var(--f),var(--line) 0)}
-#payrow{display:grid;gap:8px;border-top:1.5px solid var(--line);padding-top:20px} #payrow .lab{margin:0}
+#payrow{display:grid;gap:8px} #payrow .lab{margin:0} #pers{flex-wrap:nowrap} #pers label{flex:1;padding:0 4px} #same{font-size:15px}
+.link{justify-self:start;min-height:44px;padding:0;border:0;background:none;text-align:left;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #done{position:fixed;z-index:4;right:clamp(12px,2.4vw,36px);bottom:20px;width:min(400px,calc(100vw - 24px));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--go);color:var(--on);border-radius:10px;padding:12px 14px;font-weight:600}
 #done button{background:none;border-color:currentColor}
 h3{font-size:16px;margin:0 0 4px} ul{list-style:none;margin:0;padding:0}
@@ -104,7 +105,7 @@ html{scroll-padding:calc(max(46vh,320px) + 40px) 0 90px}
 #done{right:12px;left:12px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .buyer>.small{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none} .small button{flex:none;min-height:44px}
 .buyer{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 10px} .buyer>*{grid-column:1/-1} .buyer>:nth-child(1){grid-column:1} .buyer>:nth-child(2){grid-column:2}
-.huge{font-size:24px!important;min-height:44px!important} .buyer .big span{font-size:24px}
+.huge{font-size:24px!important;min-height:44px!important} .big span{font-size:24px}
 .buyer>.seg:last-child .main,#play{flex:1}}
 @media(max-width:380px){.theme svg{display:none}}
 /* Phones on their side: keep two columns, but shorter */
@@ -142,6 +143,16 @@ html{scroll-padding:calc(max(46vh,320px) + 40px) 0 90px}
       <div class="money big"><span>$</span><input id="amt" inputmode="decimal" autocomplete="off"></div>
       <input type="range" id="slide" min="0" max="1000" aria-label="Balance slider">
     </div>
+    <div id="payrow">
+      <label class="lab" for="pay">Your pay</label>
+      <div class="money big"><span>$</span><input id="pay" class="huge" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      <div class="seg" id="pers" role="radiogroup" aria-label="Pay period">
+        <label><input type="radio" name="per" id="per-hour" value="hour">Hourly</label>
+        <label><input type="radio" name="per" id="per-week" value="week">Weekly</label>
+        <label><input type="radio" name="per" id="per-month" value="month">Monthly</label>
+        <label><input type="radio" name="per" id="per-year" value="year">Yearly</label></div>
+      <p id="same" class="soft"></p>
+    </div>
     <div id="count">
       <fieldset><legend>Count it with</legend><div class="seg" id="mode">
         <label><input type="radio" name="mode" id="single">One kind</label>
@@ -155,15 +166,6 @@ html{scroll-padding:calc(max(46vh,320px) + 40px) 0 90px}
   <div class="stack" id="p-purchase" hidden>
     <label class="switch"><input type="checkbox" id="compare" role="switch">Compare two purchases</label>
     <div id="buyers"></div>
-    <div id="payrow">
-      <label class="lab" for="pay">Your pay</label>
-      <div class="money"><span>$</span><input id="pay" inputmode="decimal" autocomplete="off"></div>
-      <div class="seg" id="pers" role="radiogroup" aria-label="Pay period">
-        <label><input type="radio" name="per" id="per-hour" value="hour">Hourly</label>
-        <label><input type="radio" name="per" id="per-month" value="month">Monthly</label>
-        <label><input type="radio" name="per" id="per-year" value="year">Yearly</label></div>
-      <small class="soft">Turns prices into work time, at 40 hours a week. Use your take-home pay for a truer number.</small>
-    </div>
   </div>
   <div class="stack" id="p-payback" hidden>
     <h2 id="owe"></h2>
@@ -335,7 +337,7 @@ const plural = (n, w) => `${int(n)} ${w}${n === 1 ? '' : 's'}`;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---------- State ---------- */
-const HOURS = {hour:1, month:2080/12, year:2080};             // hours of work in each pay period, at 40 a week
+const HOURS = {hour:1, week:40, month:2080/12, year:2080};             // hours of work in each pay period, at 40 a week
 let tab = 'balance', compare = false, pay = 25, per = 'hour', save = 60, gaps = true, weeks = 0, lastBuy = null, playing = 0;
 const buys = [{name:'', cost:0}, {name:'', cost:0}];
 const me = () => accounts[acct];
@@ -403,6 +405,7 @@ function render(from, flip) {
   shown.forEach(i => renderBuy(i, sets[i], bal, from));
   if (from !== 'pay') $('pay').value = pay || '';
   $('per-' + per).checked = true;
+  setText('same', pay ? 'Same as ' + Object.keys(HOURS).filter(k => k !== per).map(k => { const v = pay / HOURS[per] * HOURS[k]; return `${usd(k === 'hour' ? cents(v) : Math.round(v))} ${k === 'hour' ? 'an' : 'a'} ${k}` }).join(', ') + ', at 40 hours a week. The Purchase tab uses this to show prices as work time.' : 'Enter your pay to see prices as work time.');
   $('done').hidden = !lastBuy;
   if (lastBuy) setText('donetext', `Bought ${lastBuy.name || 'it'} for ${usd(lastBuy.amt)}.`);
   $('topay').hidden = !a.owed;
@@ -424,6 +427,7 @@ function renderBuy(i, set, bal, from) {
   // The price as time at work
   const rate = pay / HOURS[per], h = rate ? cost / rate : 0, days = h / 8;
   $('work' + i).hidden = !h;
+  setText('topayrate' + i, pay ? `Based on ${usd(pay)} ${per === 'hour' ? 'an' : 'a'} ${per}. Change your pay` : 'Add your pay to see this as work time');
   if (!h) return;
   const round = n => int(+n.toFixed(n < 100 ? 1 : 0));
   setText('hours' + i, h < 1 ? plural(Math.max(1, Math.round(h * 60)), 'minute') + ' of work' : `${round(h)} hour${+h.toFixed(1) === 1 ? '' : 's'} of work`);
@@ -483,12 +487,14 @@ $('buyers').innerHTML = buys.map((b, i) => `<div class="buyer ${i ? 'blue' : ''}
     <dl class="sum"><div><dt>Now</dt><dd class="num" id="now${i}"></dd></div><div><dt>Purchase</dt><dd class="num" id="minus${i}"></dd></div><div><dt>Left after</dt><dd class="num" id="after${i}"></dd></div></dl>
     <p class="left" id="left${i}" aria-live="polite"></p></div>
   <div id="work${i}"><p class="num hours" id="hours${i}"></p><p class="soft" id="daysay${i}"></p><div class="days" id="days${i}" aria-hidden="true"></div></div>
+  <button type="button" class="link" id="topayrate${i}"></button>
   <div class="seg"><button type="button" class="main" id="buy${i}">Buy it</button><button type="button" id="clear${i}">Clear</button></div>
 </div>`).join('');
 buys.forEach((b, i) => {
   $('name' + i).oninput = e => { b.name = e.target.value; lastBuy = null; render('name' + i) };
   $('cost' + i).oninput = e => { b.cost = parse(e.target.value); lastBuy = null; render('cost' + i) };
   $('pre' + i).onclick = e => { const p = BUYS[[...$('pre' + i).children].indexOf(e.target)]; if (!p) return; const off = b.cost === p[1] && b.name === p[0]; b.name = off ? '' : p[0]; b.cost = off ? 0 : p[1]; lastBuy = null; render() };
+  $('topayrate' + i).onclick = () => { tab = 'balance'; lastBuy = null; render(); $('payrow').scrollIntoView({block:'nearest'}); $('pay').focus() };
   $('buy' + i).onclick = () => buy(i);
   $('clear' + i).onclick = () => { b.name = ''; b.cost = 0; render() };
 });
