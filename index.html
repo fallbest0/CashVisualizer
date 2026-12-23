@@ -18,7 +18,7 @@ try { const t = localStorage.getItem('cv-theme'); if (t) document.documentElemen
   --field:light-dark(#fff,#25161d); --go:light-dark(#12291f,#f8e9e6); --on:light-dark(#fff,#170e13);
   --paper:light-dark(#d3e5cf,#b5d3b3); --edge1:light-dark(#a9c6a6,#86ab86); --edge2:light-dark(#86aa87,#638a69); --print:#2c5c43;
   --silver1:light-dark(#e3e6e8,#d3d8dc); --silver2:light-dark(#a9b1b7,#929ba3); --silver3:#6c757d; --silver4:#3f474e;
-  --copper1:#dc9468; --copper2:#ab6640; --copper3:#7f4526; --copper4:#5e2f17; --red:light-dark(#dc1626,#ff3b3b); --red2:light-dark(#b00d1b,#d32029); --red3:light-dark(#8a0612,#a5141d); --warn:light-dark(#b3261e,#ff9d92)}
+  --copper1:#dc9468; --copper2:#ab6640; --copper3:#7f4526; --copper4:#5e2f17; --red:light-dark(#f00018,#ff1f2d); --red2:light-dark(#cc0014,#e0101e); --red3:light-dark(#a00010,#b80d18); --warn:light-dark(#b3261e,#ff9d92)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -45,8 +45,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,430px)}
 #sub{margin-top:8px;font-size:18px}
 #pile{display:block;width:100%;flex:1;min-height:0;height:0}
 .gone{animation:gone 1s ease-in-out infinite}
-@keyframes gone{0%,45%,100%{opacity:1}60%,85%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.gone{animation:none;opacity:.85}}
+@keyframes gone{0%,45%,100%{opacity:.5}60%,85%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.gone{animation:none;opacity:.5}}
 svg text{font-family:Figtree,system-ui,sans-serif;font-weight:600;fill:var(--ink)}
 #ctl{padding:28px clamp(16px,2.4vw,36px) 40px}
 .stack{display:grid;gap:24px;align-content:start}
@@ -165,20 +165,20 @@ const DASH = 'stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" vector
 const THIN = 'stroke="var(--ink)" stroke-width=".7" stroke-opacity=".55" vector-effect="non-scaling-stroke"';
 
 function noteArt(x, y, z, k, band, detail, n = 1) {
-  const times = fill => `<text x="${L/2}" y="40" text-anchor="middle" style="font:800 ${n > 99 ? 14 : 19}px Besley,Georgia,serif;fill:${fill}">×${n}</text>`;
+  const times = fill => `<text x="${L/2}" y="40" text-anchor="middle" style="font:800 ${Math.abs(n) > 99 ? 14 : 19}px Besley,Georgia,serif;fill:${fill}">${n < 0 ? '−' + -n : '×' + n}</text>`;
   return `<g ${flat(x, y, z)}><rect width="${L}" height="${D}" fill="var(--paper)" ${HAIR}/>` +
-    (detail ? `<rect x="5" y="5" width="${L-10}" height="${D-10}" fill="none" stroke="var(--print)" stroke-width="1.6"/><ellipse cx="${L/2}" cy="${D/2}" rx="20" ry="25" fill="var(--edge1)" stroke="var(--print)" stroke-width="1.4"/>${band ? '' : n > 1 ? times('var(--print)') : `<circle cx="${L/2}" cy="27" r="8" fill="var(--print)"/><path d="M${L/2-14} 50q14-22 28 0z" fill="var(--print)"/>`}` +
+    (detail ? `<rect x="5" y="5" width="${L-10}" height="${D-10}" fill="none" stroke="var(--print)" stroke-width="1.6"/><ellipse cx="${L/2}" cy="${D/2}" rx="20" ry="25" fill="var(--edge1)" stroke="var(--print)" stroke-width="1.4"/>${band ? '' : n > 1 || n < 0 ? times('var(--print)') : `<circle cx="${L/2}" cy="27" r="8" fill="var(--print)"/><path d="M${L/2-14} 50q14-22 28 0z" fill="var(--print)"/>`}` +
       [29, L-29].map(a => `<text x="${a}" y="44" text-anchor="middle" style="font:800 ${k.v > 5000 ? 25 : 30}px Besley,Georgia,serif;fill:var(--print)">${k.v/100}</text>`).join('') : '') +
     (band ? `<rect x="${L/2-15}" width="30" height="${D}" fill="${k.colour}"/>` + (detail ? times(k.v === 1000 || k.v === 10000 ? '#2b1d00' : '#fff') : '') : '') + '</g>';
 }
 function noteStack(u, h, banded, detail) {
-  const {x, y, k} = u; if (h < .5) return noteArt(x, y, h, k, false, detail, u.kept);
+  const {x, y, k} = u, count = u.kept && u.kept < u.c ? u.kept - u.c : u.c; if (h < .5) return noteArt(x, y, h, k, false, detail, count);
   let s = poly(front(x,y,0,L,D,h), 'var(--edge1)', HAIR) + poly(side(x,y,0,L,D,h), 'var(--edge2)', HAIR), lines = '';
   const n = Math.min(24, Math.round(h / 3.6));                       // paper edges
   for (let i = 1; i < n; i++) { const z = h*i/n; lines += `M${pt(x,y+D,z)}L${pt(x+L,y+D,z)}L${pt(x+L,y,z)}` }
   if (lines) s += `<path d="${lines}" fill="none" ${HAIR}/>`;
   if (banded) s += poly(front(x+L/2-15,y,0,30,D,h), k.colour) + poly(front(x+L/2-15,y,0,30,D,h), '#0002');
-  return s + noteArt(x, y, h, k, banded, detail, u.kept);
+  return s + noteArt(x, y, h, k, banded, detail, count);
 }
 /* A coin stack from height z0 to z1. */
 const drum = (cx, cy, r, z0, z1) => { const [a, b] = pt(cx, cy, 0), w = r*RX, d = r*RY; return `M${(a-w).toFixed(1)} ${(b-z1).toFixed(1)}V${(b-z0).toFixed(1)}A${w} ${d} 0 0 0 ${(a+w).toFixed(1)} ${(b-z0).toFixed(1)}V${(b-z1).toFixed(1)}` };
@@ -224,13 +224,15 @@ function layout(keep, gone) {
 function drawStage(keep, gone) {
   const svg = $('pile'), {units, stands} = layout(keep, gone), detail = units.length <= 130;
   const line = units.filter(u => u.kept < u.c).length > 120 ? THIN : DASH;
-  let shade = '', s = '', red = '', edge = '', x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-  /* Removed money: red blocks that flash once a second, under outlines that always show. */
-  const flush = () => { if (red) s += `<g class="gone" style="animation-delay:-${Math.round(performance.now() % 1000)}ms">${red}</g>${edge}`; red = edge = '' };
+  let shade = '', s = '', body = '', red = '', edge = '', x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  /* Removed money: drawn as real money, then a half-clear red that flashes once a second, then outlines. */
+  const flush = () => { if (red) s += body + `<g class="gone" style="animation-delay:-${Math.round(performance.now() % 1000)}ms">${red}</g>${edge}`; body = red = edge = '' };
   for (const u of units) {
     const {x, y, w, d} = u, h = u.c * u.t, z = u.kept * u.t, drop = Math.min(26, 4 + h * .5), r = w/2, cx = x + r, cy = y + d/2;
     shade += u.k.coin ? lid(cx + drop*.3, cy + drop*.7, r, 0, 'var(--shade)') : poly(top_(x + drop*.3, y + drop, 0, w, d), 'var(--shade)');
-    if (u.kept) { flush(); s += u.k.coin ? coinStack(u, z, u.kept, detail) : noteStack(u, z, u.banded && u.kept === u.c, detail) }
+    const art = u.k.coin ? coinStack(u, h, u.c, detail) : noteStack(u, h, u.banded, detail);
+    if (u.kept) flush();
+    if (u.kept === u.c) s += art; else body += art;
     if (u.kept < u.c) {
       if (u.k.coin) { red += `<path d="${drum(cx,cy,r,z,h)}Z" fill="var(--red2)"/>` + lid(cx,cy,r,h,'var(--red)'); edge += `<path d="${drum(cx,cy,r,z,h)}" fill="none" ${line}/>` + lid(cx,cy,r,h,'none',line) }
       else for (const [ps, fill] of [...(h - z > .5 ? [[front(x,y,z,w,d,h-z),'var(--red2)'],[side(x,y,z,w,d,h-z),'var(--red3)']] : []), [top_(x,y,h,w,d),'var(--red)']]) { red += poly(ps, fill); edge += poly(ps, 'none', line) }
